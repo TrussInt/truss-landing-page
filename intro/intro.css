@@ -1,0 +1,80 @@
+:root {
+  --bg: #080a0b;
+  --fg: #f3f5f5;
+  --line: rgba(243, 245, 245, 0.14);
+  --accent: #8bd9e8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--fg);
+  font: 500 14px/1.4 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  cursor: default;
+}
+
+/* O filme é sempre 16:9 e cabe na janela, com tarjas pretas quando preciso */
+.film {
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  display: block;
+  background: var(--bg);
+}
+
+.controls {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(16px, 5vh, 48px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: min(100% - 32px, 720px);
+  transition: opacity 0.4s ease;
+}
+
+.stage.is-playing .controls { opacity: 0; pointer-events: none; }
+.stage.is-playing { cursor: none; }
+
+.ctl {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(8, 10, 11, 0.72);
+  color: var(--fg);
+  font: inherit;
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.ctl:hover { border-color: rgba(243, 245, 245, 0.32); }
+.ctl:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ctl:disabled { opacity: 0.45; cursor: not-allowed; }
+.ctl--primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.ctl--check { display: inline-flex; align-items: center; gap: 8px; }
+.ctl--check input { accent-color: var(--accent); margin: 0; }
+
+.status {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  min-height: 1.4em;
+  text-align: center;
+  color: rgba(243, 245, 245, 0.62);
+  font-size: 13px;
+}

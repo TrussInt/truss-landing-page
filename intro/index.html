@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Truss Intelligence — Abertura</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="./intro.css" />
+</head>
+<body>
+  <main class="stage" data-stage>
+    <canvas class="film" width="1920" height="1080" data-film role="img" aria-label="Abertura animada com a logo da Truss Intelligence"></canvas>
+
+    <!-- Controles: ficam fora do quadro e somem durante a reprodução -->
+    <div class="controls" data-controls>
+      <button type="button" class="ctl ctl--primary" data-play>Reproduzir</button>
+      <button type="button" class="ctl" data-export>Exportar vídeo</button>
+      <button type="button" class="ctl" data-fullscreen>Tela cheia</button>
+      <label class="ctl ctl--check"><input type="checkbox" data-hold /> Manter a logo no fim</label>
+      <p class="status" data-status role="status"></p>
+    </div>
+  </main>
+  <script type="module" src="./intro.js"></script>
+</body>
+</html>

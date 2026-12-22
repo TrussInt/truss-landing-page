@@ -1,0 +1,8 @@
+node_modules
+dist
+# renders exportados da abertura (30 MB) — não fazem parte do site
+export/
+# configurações locais de ferramentas
+.claude/
+# cópia do repositório clonada dentro do projeto
+Truss-lading-page/
