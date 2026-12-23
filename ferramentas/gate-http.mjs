@@ -37,7 +37,7 @@ const citados = (texto) => texto.match(/\/assets\/[\w.-]+/g) || [];
 const arquivos = [...new Set(citados(html))];
 // o logo da cena só aparece dentro do script
 for (const a of arquivos.filter((c) => c.endsWith('.js'))) for (const c of citados((await pede(a, { cabecalhos: { 'Accept-Encoding': 'identity' } })).texto)) if (!arquivos.includes(c)) arquivos.push(c);
-assert.ok(arquivos.some((a) => a.endsWith('.js')) && arquivos.some((a) => a.endsWith('.css')), 'não achei os arquivos da página');
+assert.ok(arquivos.some((a) => a.endsWith('.js')) && html.includes('<style>') && !/rel="stylesheet"[^>]*\/assets\//.test(html), 'não achei o script da página, ou o CSS não está dentro dela');
 const naoEhErro = await pede(arquivos[0]);
 assert.match(naoEhErro.h['cache-control'], /immutable/);
 assert.equal(pagina.h['cache-control'], 'no-cache');

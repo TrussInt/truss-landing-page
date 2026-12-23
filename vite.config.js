@@ -11,6 +11,18 @@ export default {
       const servidor = new URL('servidor.mjs', import.meta.url).href;
       await import(servidor);
     },
+  }, {
+    // o CSS vai dentro da página: um pedido a menos por visita, e é o pedido que custa processador (docs/release.md)
+    name: 'css-na-pagina',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html, { bundle }) => html.replace(/<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)">/g, (_, arquivo) => {
+        const css = bundle[arquivo].source;
+        delete bundle[arquivo];
+        return `<style>${css}</style>`;
+      }),
+    },
   }],
   server: { proxy: { '/api': 'http://127.0.0.1:8765' } },
 };
