@@ -1,5 +1,6 @@
 // Funções compartilhadas pelas cenas da jornada "Toda a frota, em uma única tela".
 import * as THREE from 'three';
+import LOGO from '../../assets/logo.webp?inline';   // vai dentro do script: um pedido a menos por visita
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -79,7 +80,6 @@ export function canvasTexture(w, h, draw, { srgb = true, repeat } = {}) {
   return t;
 }
 
-const LOGO = new URL('../../assets/logo.webp', import.meta.url).href;
 let logoImg;
 /** Desenha só o emblema (as duas asas) da logo oficial, na cor pedida, dentro da caixa informada. */
 export function drawEmblem(g, x, y, w, color, texture) {

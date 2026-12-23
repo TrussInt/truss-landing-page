@@ -24,7 +24,7 @@ const visita = new Trend('visita_ms', true), envio = new Trend('formulario_ms', 
 
 // o nome dos arquivos muda a cada build: a lista sai da própria página e do que os scripts dela citam (o logo da cena)
 const citados = (caminho) => http.get(BASE + caminho).body.match(/\/assets\/[\w.-]+/g) || [];
-export const setup = () => { const a = citados('/'); return ['/', ...new Set([...a, ...a.filter((c) => c.endsWith('.js')).flatMap(citados)]), '/api/canais']; };
+export const setup = () => { const a = citados('/'), canais = http.get(BASE + '/').body.includes('id="canais"') ? [] : ['/api/canais']; return ['/', ...new Set([...a, ...a.filter((c) => c.endsWith('.js')).flatMap(citados)]), ...canais]; };
 const fase = () => { const s = (Date.now() - exec.scenario.startTime) / 1000; return s < 60 ? 'antes' : s < 230 ? 'salto' : 'depois'; };
 let dentro = null;                            // este visitante já estava no site antes do salto?
 export default function (arquivos) {

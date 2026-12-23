@@ -31,8 +31,9 @@ function whatsappText(d) {
   ].filter(Boolean).join('\n');
 }
 
-/** Canais que o servidor tem no ambiente (.env.example). Sem resposta, a página fica só com o formulário. */
-const canais = fetch('/api/canais').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+/** Canais que o servidor tem no ambiente (.env.example): no ar, já vêm escritos na página. Sem resposta, fica só o formulário. */
+const naPagina = document.getElementById('canais');
+const canais = naPagina ? Promise.resolve(JSON.parse(naPagina.textContent)) : fetch('/api/canais').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const zap = (numero, texto) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 
 async function showCanais() {

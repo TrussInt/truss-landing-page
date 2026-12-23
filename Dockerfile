@@ -1,4 +1,4 @@
-# Imagem da landing: o Vite monta a página, o nginx entrega os arquivos e o Node só atende /api/contato.
+# Imagem da landing: o Vite monta a página, o nginx entrega os arquivos e o Node atende /api/ e, ao subir, põe os contatos na página.
 # O que entra aqui está no .dockerignore. O portão (ferramentas/gate.sh) monta e testa esta imagem.
 FROM node:24-alpine AS montagem
 WORKDIR /app
@@ -23,7 +23,7 @@ ARG REVISAO=desconhecida
 LABEL org.opencontainers.image.revision=$REVISAO
 # sem root e sem escrever fora de /tmp
 USER 1002:1002
-ENV CANAIS_ARQUIVO=/tmp/canais.json
+ENV PAGINA=/srv/landing/index.html PAGINA_PRONTA=/tmp/index.html
 EXPOSE 8080
 # shortcut: se o Node cair, o nginx segue de pé; no cluster, a sonda de vida olha a porta 8765 e reinicia o contêiner.
 # heap de 16 MiB e coleta a cada minuto (servidor.mjs): sem isso o V8 mede pela memória da máquina, não pelo limite

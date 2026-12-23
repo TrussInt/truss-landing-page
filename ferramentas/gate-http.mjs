@@ -57,8 +57,9 @@ for (const c of ['/.env', '/.git/config', '/.dockerignore', '/servidor.mjs', '/n
 assert.equal(await status('/assets/'), 403, 'a pasta /assets/ não pode ser listada');
 const json = { 'Content-Type': 'application/json' };
 const canais = await pede('/api/canais');
-assert.equal(canais.status, 200); assert.equal(canais.h['cache-control'], 'no-store'); assert.equal(canais.h['content-type'], 'application/json');
+assert.equal(canais.status, 200); assert.equal(canais.h['cache-control'], 'no-store'); assert.equal(canais.h['content-type'], 'application/json; charset=utf-8');
 assert.deepEqual(JSON.parse(canais.texto), { email: 'gate@exemplo.invalid', whatsapp: '', instagram: '' });
+assert.deepEqual(JSON.parse(html.match(/id="canais">(.*?)<\/script>/)?.[1]), JSON.parse(canais.texto), 'a página não traz os canais do ambiente');
 assert.equal(await status('/api/contato', { metodo: 'POST', corpo: '{}', cabecalhos: json }), 422);
 assert.equal(await status('/api/contato', { metodo: 'POST', corpo: 'x'.repeat(9000), cabecalhos: json }), 413);
 // 502 = passou no limite e o envio falhou no MailerSend de mentira; 429 = barrado

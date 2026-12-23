@@ -1,7 +1,8 @@
 // Recebe o formulário de contato e manda por e-mail (MailerSend), e diz à página quais canais mostrar.
 // Os arquivos da página são do nginx (ou do Vite, em dev). uso: node servidor.mjs   (variáveis do ambiente: .env.example)
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 
 const E = process.env;
 const PORTA = +E.PORTA || 8765;
@@ -19,8 +20,14 @@ const canais = {
   whatsapp: canal('SITE_WHATSAPP', (v) => { const n = v.replace(/\D/g, ''); return n.length > 11 && n.length < 16 && n; }),
   instagram: canal('SITE_INSTAGRAM', (v) => v.match(/^(?:(?:https?:\/\/)?(?:www\.)?instagram\.com\/|@)?([\w.]{1,30})\/?(?:\?.*)?$/)?.[1]),
 };
-// no contêiner, grava uma vez e o nginx entrega: a consulta é de toda visita, e pelo Node ela gastava metade do processador
-if (E.CANAIS_ARQUIVO) writeFileSync(E.CANAIS_ARQUIVO, JSON.stringify(canais));
+// no contêiner, grava ao subir a página já com os canais e o nginx entrega: um pedido a menos por visita.
+// O .gz vai antes: o nginx só usa a cópia depois que o index.html existe
+if (E.PAGINA && E.PAGINA_PRONTA) {
+  const dados = JSON.stringify(canais).replace(/</g, '\\u003c');
+  const pagina = readFileSync(E.PAGINA, 'utf8').replace('</head>', () => `<script type="application/json" id="canais">${dados}</script></head>`);
+  writeFileSync(E.PAGINA_PRONTA + '.gz', gzipSync(pagina, { level: 9 }));
+  writeFileSync(E.PAGINA_PRONTA, pagina);
+}
 // no contêiner (node --expose-gc): com o Node quase parado o V8 adia a coleta por horas e a memória sobe sem ser vazamento
 if (globalThis.gc) setInterval(() => globalThis.gc(), 60e3).unref();
 

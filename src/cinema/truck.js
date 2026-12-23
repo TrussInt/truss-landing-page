@@ -4,6 +4,7 @@
 // mesmo pai, mesmo movimento) e os componentes internos existem apenas nessa camada.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import LOGO from '../../assets/logo.webp?inline';
 import { tireTexture, brushedTexture, paintCurtainDirt, addRoadWear } from './textures.js';
 import {
   XRAY_LAYER, ghostMaterial, techMaterial, edgeMaterial, fuelMaterial, busMaterial, glowLineMaterial, glowMeshMaterial,
@@ -136,7 +137,7 @@ function makeMaterials() {
     drl: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdcecff, emissiveIntensity: 7 }),
     amber: new THREE.MeshStandardMaterial({ color: 0xffa23a, emissive: 0xff9a2e, emissiveIntensity: 5 }),
     red: new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2414, emissiveIntensity: 4 }),
-    decal: new THREE.MeshStandardMaterial({ map: logoDecal(new URL('../../assets/logo.webp', import.meta.url).href), transparent: true, roughness: 0.55, metalness: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+    decal: new THREE.MeshStandardMaterial({ map: logoDecal(LOGO), transparent: true, roughness: 0.55, metalness: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
   };
 }
 
