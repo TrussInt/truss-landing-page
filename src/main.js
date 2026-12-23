@@ -14,7 +14,6 @@ try {
   initExperience();
 } catch (err) {
   document.documentElement.classList.add('no-webgl', 'cine-entered');
-  document.querySelector('[data-gate]')?.remove();
   console.warn('[Truss] Experiência 3D indisponível:', err);
 }
 

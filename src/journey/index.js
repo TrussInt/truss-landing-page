@@ -37,7 +37,7 @@ function buildCards(list) {
       <p class="jr-card__k">+ ${m.tag}</p>
       <h3 class="jr-card__h">${m.title}</h3>
       <p class="jr-card__p">${m.text}</p>
-      <ul class="jr-card__l">${m.covers.slice(0, 3).map((c) => `<li>${c}</li>`).join('')}</ul>
+      ${m.covers.length ? `<ul class="jr-card__l">${m.covers.slice(0, 3).map((c) => `<li>${c}</li>`).join('')}</ul>` : ''}
       <div class="jr-card__art" aria-hidden="true"></div>
       <span class="jr-card__n" aria-hidden="true">${m.n}/06</span>
     </li>`).join('');
@@ -51,6 +51,22 @@ export function initJourney() {
   const root = document.documentElement;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   buildCards(list);
+
+  // atalhos: "Pular a apresentação" e "Conheça o MMO". O texto só recebe foco depois que a rolagem o torna visível.
+  const jump = (link, u, target) => link?.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (section.classList.contains('is-static')) target.scrollIntoView();
+    else window.scrollTo({ top: section.offsetTop + u * unit, behavior: 'auto' });
+    let tries = 90;
+    const focus = () => { target.focus({ preventScroll: true }); if (document.activeElement !== target && tries--) requestAnimationFrame(focus); };
+    requestAnimationFrame(focus);
+  });
+  const topCta = $('[data-topbar-cta]');
+  jump($('[data-skip]'), END, $('[data-jr-cta] button', section));
+  jump($('[data-goto-mmo]'), 10.3, $('#mmo'));
+
+  // movimento reduzido: o mesmo conteúdo em blocos comuns, sem cena presa à rolagem
+  if (still) { section.classList.add('is-static'); return; }
 
   const tier = perfTier(), Q = PERF[tier];
   let renderer;
@@ -238,8 +254,11 @@ export function initJourney() {
     cards.setProperty('--seam', (1 - ease(span(u, -0.9, 0.05))).toFixed(3));
     cards.setProperty('--end', ease(span(u, 16.85, 17.35)).toFixed(3));
     cards.setProperty('--prog', clamp(u / END).toFixed(4));
-    const isLight = u > 15.35 && u < 17.05;
+    const isLight = (u > 3.9 && u < 5.5) || (u > 14.8 && u < 17.05);
     if (isLight !== light) { light = isLight; root.classList.toggle('jr-light', isLight); }
+
+    // o botão da barra sai quando o do convite está na tela (sem tirar o foco de quem está nele)
+    if (u < 17.4 || document.activeElement !== topCta) root.classList.toggle('jr-end', u >= 17.4);
 
     writeTexts(u);
     draw(u, now / 1000, dt);
@@ -248,17 +267,17 @@ export function initJourney() {
     visible = e.isIntersecting;
     // fora da tela, em celulares, as imagens intermediárias encolhem: dois palcos 3D cheios ao mesmo tempo pesam demais
     if (tier !== 'alto') { if (visible) resize(); else release(); }
-    if (visible) { prepare(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } } else { light = null; root.classList.remove('jr-light'); }
+    if (visible) { prepare(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } } else { light = null; root.classList.remove('jr-light', 'jr-end'); }
   }).observe(section);
-  // prepara com antecedência: já no portão de entrada (aparelhos bons) ou ao chegar perto (modestos)
+  // prepara com antecedência: logo após o hero carregar (aparelhos bons) ou ao chegar perto (modestos)
   if (tier === 'baixo') new IntersectionObserver(([e], o) => { if (e.isIntersecting) { prepare(); o.disconnect(); } }, { rootMargin: '250% 0px' }).observe(section);
   else {
-    // espera o hero terminar de carregar para não atrasar a entrada; as etapas correm enquanto a pessoa escolhe o áudio
+    // espera o hero terminar de carregar para não atrasar a entrada
     const wait = () => (root.classList.contains('cine-loaded') || root.classList.contains('no-webgl') ? prepare() : setTimeout(wait, 200));
     setTimeout(wait, 600);
   }
 
   // quem navega por teclado chega ao botão final: leva a página até ele
   $('[data-jr-cta]', section)?.addEventListener('focusin', () => { if (readU() < 17) window.scrollTo({ top: section.offsetTop + END * unit, behavior: 'auto' }); });
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); visible = false; section.classList.add('is-static'); texts.forEach((x) => { if (x.fx === 'type' || x.fx === 'decipher') decipher(x.el, 1); }); root.classList.remove('jr-light'); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); visible = false; section.classList.add('is-static'); texts.forEach((x) => { if (x.fx === 'type' || x.fx === 'decipher') decipher(x.el, 1); }); root.classList.remove('jr-light', 'jr-end'); });
 }

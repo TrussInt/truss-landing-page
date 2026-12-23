@@ -477,7 +477,7 @@ export function buildTruck() {
   internal(T, box(2.2, 0.1, 0.75), 'interior', { p: [0, 1.85, 1.08], label: 'CAMA DA CABINE' });
 
   // telemática
-  internal(T, box(0.3, 0.07, 0.2), 'tele', { p: [0, 2.52, 2.7], label: 'UNIDADE DE TELEMETRIA TRUSS · CAN / GNSS / 4G' });
+  internal(T, box(0.3, 0.07, 0.2), 'tele', { p: [0, 2.52, 2.7], label: 'TELEMETRIA TRUSS INTELLIGENCE · CAN / GNSS / 4G' });
   internal(T, new THREE.CylinderGeometry(0.02, 0.025, 0.28, 8), 'tele', { p: [0, 4.22, 1.0], label: 'ANTENA GNSS / LTE' });
   anchor('ecu', T, 0, 2.52, 2.7);
   anchor('antenna', T, 0, 4.3, 1.0);

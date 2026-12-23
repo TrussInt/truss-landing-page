@@ -7,8 +7,10 @@ function validate(form) {
   const v = (n) => form.elements[n].value.trim();
   if (v('nome').length < 2) errors.nome = 'Informe seu nome.';
   if (v('empresa').length < 2) errors.empresa = 'Informe a empresa.';
-  if (!EMAIL_RE.test(v('email'))) errors.email = 'Informe um e-mail válido.';
-  if (v('telefone').replace(/\D/g, '').length < 10) errors.telefone = 'Informe um telefone com DDD.';
+  // Um canal de retorno basta; o que vier preenchido precisa ser válido.
+  if (!v('email') && !v('telefone')) errors.email = 'Informe e-mail ou telefone.';
+  if (v('email') && !EMAIL_RE.test(v('email'))) errors.email = 'Informe um e-mail válido.';
+  if (v('telefone') && v('telefone').replace(/\D/g, '').length < 10) errors.telefone = 'Informe um telefone com DDD.';
   return errors;
 }
 
@@ -26,8 +28,8 @@ function showErrors(form, errors) {
 function whatsappText(d) {
   return [
     'Olá! Gostaria de agendar uma apresentação da Truss Intelligence.',
-    `Nome: ${d.nome}`, `Empresa: ${d.empresa}`, `E-mail: ${d.email}`, `Telefone: ${d.telefone}`,
-    d.frota && `Frota: ${d.frota}`, d.desafio && `Desafio: ${d.desafio}`,
+    `Nome: ${d.nome}`, `Empresa: ${d.empresa}`, d.email && `E-mail: ${d.email}`, d.telefone && `Telefone: ${d.telefone}`,
+    d.frota && `Frota: ${d.frota}`, d.desafio && `Problema: ${d.desafio}`,
   ].filter(Boolean).join('\n');
 }
 
@@ -43,13 +45,37 @@ export function initContact() {
   const form = dialog.querySelector('[data-contact-form]');
   const status = dialog.querySelector('[data-contact-status]');
   const submit = dialog.querySelector('[data-contact-submit]');
+  const submitText = submit.querySelector('span');
+  const done = dialog.querySelector('[data-contact-done]');
+  const doneTitle = done.querySelector('[data-done-title]');
+  const doneLink = done.querySelector('[data-done-link]');
   const setStatus = (msg, tone = '') => { status.textContent = msg; status.dataset.tone = tone; };
+
+  const showForm = () => {
+    done.hidden = true;
+    form.hidden = false;
+    submitText.textContent = 'Solicitar apresentação';
+    dialog.setAttribute('aria-labelledby', 'contact-title');
+  };
+  const showDone = (title, text, link = '') => {
+    form.reset();
+    setStatus('');
+    doneTitle.textContent = title;
+    done.querySelector('[data-done-text]').textContent = text;
+    doneLink.hidden = !link;
+    if (link) doneLink.href = link;
+    form.hidden = true;
+    done.hidden = false;
+    dialog.setAttribute('aria-labelledby', 'contact-done-title');
+    doneTitle.focus();
+  };
 
   const open = (prefill = {}) => {
     setStatus('');
+    showForm();
     if (prefill.desafio) form.elements.desafio.value = prefill.desafio;
     if (prefill.frota) form.elements.frota.value = prefill.frota;
-    if (prefill.desafio) setStatus('Incluímos o resumo que você montou no campo de desafio. Edite à vontade.');
+    if (prefill.desafio) setStatus('Incluímos o resumo que você montou no campo do problema. Edite à vontade.');
     dialog.showModal();
     document.body.classList.add('no-scroll');
     form.elements.nome.focus();
@@ -58,16 +84,17 @@ export function initContact() {
   const close = () => dialog.close();
   dialog.addEventListener('close', () => document.body.classList.remove('no-scroll'));
   document.querySelectorAll('[data-open-contact]').forEach((b) => b.addEventListener('click', () => open()));
-  dialog.querySelector('[data-close-contact]').addEventListener('click', close);
+  dialog.querySelectorAll('[data-close-contact]').forEach((b) => b.addEventListener('click', close));
   dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
 
   form.addEventListener('input', (e) => {
-    if (e.target.getAttribute('aria-invalid') === 'true') {
-      const errs = validate(form);
-      const n = e.target.name;
-      e.target.setAttribute('aria-invalid', errs[n] ? 'true' : 'false');
-      e.target.closest('.field').querySelector('.field__err').textContent = errs[n] || '';
-    }
+    // e-mail e telefone dependem um do outro: corrigir um pode liberar o outro
+    const names = ['email', 'telefone'].includes(e.target.name) ? ['email', 'telefone'] : [e.target.name];
+    const errs = validate(form);
+    names.map((n) => form.elements[n]).filter((el) => el.getAttribute('aria-invalid') === 'true').forEach((el) => {
+      el.setAttribute('aria-invalid', errs[el.name] ? 'true' : 'false');
+      el.closest('.field').querySelector('.field__err').textContent = errs[el.name] || '';
+    });
   });
 
   form.addEventListener('submit', async (e) => {
@@ -87,12 +114,13 @@ export function initContact() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(data),
+          signal: AbortSignal.timeout(15000),
         });
         if (!res.ok) throw new Error(String(res.status));
-        form.reset();
-        setStatus('Recebemos sua solicitação. Nossa equipe entrará em contato em breve.', 'success');
+        showDone('Recebemos sua solicitação.', 'Nossa equipe vai falar com você pelo contato informado.');
       } catch {
-        setStatus('Não foi possível enviar agora. Tente novamente em instantes.', 'error');
+        setStatus('Não foi possível enviar agora. Seus dados continuam aqui.', 'error');
+        submitText.textContent = 'Tentar de novo';
       } finally {
         submit.disabled = false;
         dialog.classList.remove('is-sending');
@@ -103,7 +131,7 @@ export function initContact() {
     if (CONTACT.WHATSAPP_NUMBER) {
       const url = `https://wa.me/${CONTACT.WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText(data))}`;
       window.open(url, '_blank', 'noopener');
-      setStatus('Abrimos o WhatsApp com sua mensagem pronta. Basta confirmar o envio por lá.', 'success');
+      showDone('Abrimos o WhatsApp.', 'Falta você enviar a mensagem por lá: ela já está pronta.', url);
       return;
     }
 

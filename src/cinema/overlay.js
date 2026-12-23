@@ -94,13 +94,13 @@ export function createOverlay(canvas) {
     ctx.textAlign = dir > 0 ? 'left' : 'right';
     ctx.textBaseline = 'alphabetic';
     const tx = lx + dir * 20 * PR;
-    ctx.font = `500 ${10 * PR}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.font = `500 ${12 * PR}px "JetBrains Mono", ui-monospace, monospace`;
     ctx.fillStyle = `rgba(200,220,232,${0.85 * alpha})`;
     ctx.fillText(title, tx, ly - 3 * PR);
     if (value) {
-      ctx.font = `500 ${13 * PR}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.font = `500 ${14 * PR}px "JetBrains Mono", ui-monospace, monospace`;
       ctx.fillStyle = `rgba(${accent ? '255,210,150' : '243,248,250'},${alpha})`;
-      ctx.fillText(value, tx, ly + 14 * PR);
+      ctx.fillText(value, tx, ly + 15 * PR);
     }
   }
 
@@ -125,21 +125,26 @@ export function createOverlay(canvas) {
     if (L && L.alpha > 0.02 && L.label) {
       const ang = -0.9;
       const ax = (L.x + Math.cos(ang) * L.r) * PR, ay = (L.y + Math.sin(ang) * L.r) * PR;
-      // o rótulo vai para o lado com mais espaço e encolhe se ainda assim não couber (telas estreitas)
+      // o rótulo vai para o lado com mais espaço; se não couber em nenhum, fica centrado acima da lente
       const margin = 10 * PR, reach = 50 * PR;
-      let size = 10.5;
-      ctx.font = `500 ${size * PR}px "IBM Plex Mono", ui-monospace, monospace`;
+      const size = 12;
+      ctx.font = `500 ${size * PR}px "JetBrains Mono", ui-monospace, monospace`;
       const tw = ctx.measureText(L.label).width;
       const roomR = W * PR - margin - (ax + reach), roomL = ax - reach - margin;
       const dir = roomR >= tw ? 1 : roomL >= tw ? -1 : roomR >= roomL ? 1 : -1;
-      const room = dir > 0 ? roomR : roomL;
-      if (tw > room) size = Math.max(7, (size * room) / tw);
+      if (tw > Math.max(roomR, roomL)) {
+        const half = tw / 2 + margin;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = `rgba(214,240,255,${L.alpha})`;
+        ctx.fillText(L.label, Math.min(W * PR - half, Math.max(half, L.x * PR)), (L.y - L.r - 14) * PR);
+        return;
+      }
       const bx = ax + dir * 26 * PR, by = ay - 22 * PR;
       ctx.strokeStyle = `rgba(160,225,255,${0.75 * L.alpha})`;
       ctx.lineWidth = 1 * PR;
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(bx + dir * 18 * PR, by); ctx.stroke();
       ctx.textAlign = dir > 0 ? 'left' : 'right';
-      ctx.font = `500 ${size * PR}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.font = `500 ${size * PR}px "JetBrains Mono", ui-monospace, monospace`;
       ctx.fillStyle = `rgba(214,240,255,${L.alpha})`;
       ctx.fillText(L.label, bx + dir * 24 * PR, by + 4 * PR);
     }
