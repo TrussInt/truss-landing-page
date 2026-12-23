@@ -36,13 +36,19 @@ const naPagina = document.getElementById('canais');
 const canais = naPagina ? Promise.resolve(JSON.parse(naPagina.textContent)) : fetch('/api/canais').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const zap = (numero, texto) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 
+/** 5511999999999 → (11) 99999-9999; de outro país fica com o DDI. */
+const telefoneLido = (n) => (/^55\d{10,11}$/.test(n) ? n.replace(/^55(\d\d)(\d+)(\d{4})$/, '($1) $2-$3') : `+${n}`);
+
 async function showCanais() {
-  const { email, whatsapp, instagram } = await canais;
+  const { email, telefone, whatsapp, instagram, facebook, linkedin } = await canais;
   const lista = document.querySelector('[data-canais]');
   [
     whatsapp && ['WhatsApp', zap(whatsapp, 'Olá! Gostaria de agendar uma apresentação da Truss Intelligence.')],
+    telefone && [telefoneLido(telefone), `tel:+${telefone}`],
     email && [email, `mailto:${email}`],
     instagram && ['Instagram', `https://www.instagram.com/${instagram}/`],
+    linkedin && ['LinkedIn', `https://www.linkedin.com/${linkedin}/`],
+    facebook && ['Facebook', `https://www.facebook.com/${facebook}`],
   ].filter(Boolean).forEach(([texto, href]) => {
     const a = document.createElement('a');
     a.textContent = texto;

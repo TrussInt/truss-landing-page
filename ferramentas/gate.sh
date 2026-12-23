@@ -28,6 +28,7 @@ echo "gate ${sha:0:8}: 3/3 no ar, como no cluster"
 # O MailerSend aponta para uma porta fechada do próprio contêiner: nenhum e-mail sai daqui
 d run -d --name "$nome" --memory 128m --memory-swap 128m --cpus 1 --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
   -e MAILERSEND_API_KEY=gate -e CONTATO_EMAIL=gate@exemplo.invalid -e CONTATO_REMETENTE=gate@exemplo.invalid -e SITE_EMAIL=gate@exemplo.invalid \
+  -e SITE_TELEFONE='+55 (11) 3000-0000' -e SITE_LINKEDIN=@gate -e SITE_FACEBOOK='nome com espaço' \
   -e MAILERSEND_URL=http://127.0.0.1:9/ -p 127.0.0.1::8080 truss-landing:gate >/dev/null
 node ferramentas/gate-http.mjs "http://$(d port "$nome" 8080/tcp | head -1 | tr -d '\r')"
 [ "$(d inspect --type container -f '{{.State.OOMKilled}} {{.State.Running}}' "$nome" | tr -d '\r')" = "false true" ] || falha "o contêiner caiu ou passou do limite de memória"

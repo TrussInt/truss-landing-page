@@ -15,10 +15,15 @@ function canal(nome, le) {
   if (v && !certo) console.error(`${nome}: valor inválido, o canal não aparece na página`);
   return certo || '';
 }
+const numero = (v) => { const n = v.replace(/\D/g, ''); return n.length > 11 && n.length < 16 && n; };   // com DDI e DDD
 const canais = {
   email: canal('SITE_EMAIL', (v) => /^[^\s@<>?&]+@[^\s@<>?&]+\.[^\s@<>?&]{2,}$/.test(v) && v),
-  whatsapp: canal('SITE_WHATSAPP', (v) => { const n = v.replace(/\D/g, ''); return n.length > 11 && n.length < 16 && n; }),
+  telefone: canal('SITE_TELEFONE', numero),
+  whatsapp: canal('SITE_WHATSAPP', numero),
   instagram: canal('SITE_INSTAGRAM', (v) => v.match(/^(?:(?:https?:\/\/)?(?:www\.)?instagram\.com\/|@)?([\w.]{1,30})\/?(?:\?.*)?$/)?.[1]),
+  facebook: canal('SITE_FACEBOOK', (v) => v.match(/^(?:(?:https?:\/\/)?(?:www\.)?facebook\.com\/|@)?([\w.-]{2,100})\/?(?:\?.*)?$/)?.[1]),
+  // @nome é a página da empresa; perfil de pessoa só pelo endereço completo
+  linkedin: canal('SITE_LINKEDIN', (v) => { const m = v.match(/^(?:(?:https?:\/\/)?(?:[a-z]+\.)?linkedin\.com\/(company|in)\/|@)?([\w-]{2,100})\/?(?:\?.*)?$/); return m && `${m[1] || 'company'}/${m[2]}`; }),
 };
 // no contêiner, grava ao subir a página já com os canais e o nginx entrega: um pedido a menos por visita.
 // O .gz vai antes: o nginx só usa a cópia depois que o index.html existe

@@ -23,7 +23,7 @@ entrega qualquer arquivo dela a quem estiver na mesma rede, e não atende o form
 
 | Variável | Para quê |
 | --- | --- |
-| `SITE_EMAIL`, `SITE_WHATSAPP`, `SITE_INSTAGRAM` | canais mostrados no fim da página; o que ficar vazio não aparece |
+| `SITE_EMAIL`, `SITE_TELEFONE`, `SITE_WHATSAPP`, `SITE_INSTAGRAM`, `SITE_LINKEDIN`, `SITE_FACEBOOK` | canais mostrados no fim da página; o que ficar vazio não aparece |
 | `MAILERSEND_API_KEY` | chave de uma conta **só desta página**; com conta dividida, abuso aqui gasta a cota do produto |
 | `CONTATO_EMAIL` | quem recebe os pedidos do formulário; não aparece na página |
 | `CONTATO_REMETENTE` | remetente, num domínio com SPF, DKIM e DMARC publicados |
