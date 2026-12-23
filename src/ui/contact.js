@@ -69,7 +69,7 @@ export function initContact() {
   const done = dialog.querySelector('[data-contact-done]');
   const doneTitle = done.querySelector('[data-done-title]');
   const wa = dialog.querySelector('[data-contact-wa]');
-  const setStatus = (msg, tone = '') => { status.textContent = msg; status.dataset.tone = tone; };
+  const setStatus = (msg, tone = '') => { status.textContent = msg; status.dataset.tone = tone; if (msg) status.scrollIntoView({ block: 'nearest' }); };
 
   const showForm = () => {
     done.hidden = true;
