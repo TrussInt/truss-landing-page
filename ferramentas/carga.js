@@ -19,7 +19,7 @@ export const options = {
 const visita = new Trend('visita_ms', true), envio = new Trend('formulario_ms', true);
 
 // o nome dos arquivos muda a cada build: a lista sai da própria página
-export const setup = () => ['/', ...new Set(http.get(BASE + '/').body.match(/\/assets\/[\w.-]+/g))];
+export const setup = () => ['/', ...new Set(http.get(BASE + '/').body.match(/\/assets\/[\w.-]+/g)), '/api/canais'];
 export default function (arquivos) {
   const inicio = Date.now();
   const r = http.batch(arquivos.map((c) => ['GET', BASE + c, null, { responseType: 'none', headers: { 'Accept-Encoding': 'gzip' }, tags: { pedido: 'arquivo' } }]));

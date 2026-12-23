@@ -36,8 +36,7 @@ spec:
           ports:
             - { name: http, containerPort: 8080 }
           envFrom:
-            # MAILERSEND_API_KEY, CONTATO_EMAIL e CONTATO_REMETENTE. optional: sem o segredo a página sobe e o
-            # formulário responde 503
+            # as variáveis do .env.example. optional: sem o segredo a página sobe, sem canais, e o formulário responde 503
             - secretRef: { name: truss-landing-contato, optional: true }
           securityContext:
             allowPrivilegeEscalation: false

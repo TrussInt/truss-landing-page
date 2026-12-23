@@ -11,7 +11,9 @@
   <meta property="og:site_name" content="Truss Intelligence" />
   <meta property="og:title" content="Truss Intelligence | Telemetria, manutenção e pneus para frotas" />
   <meta property="og:description" content="Motor, combustível, pneus, câmeras, jornada e oficina da sua frota no mesmo sistema, com dados lidos direto do veículo." />
-  <!-- og:image e og:url exigem URL absoluta: preencher com o domínio oficial ao publicar -->
+  <meta property="og:url" content="https://trussint.com/" />
+  <link rel="canonical" href="https://trussint.com/" />
+  <!-- og:image exige URL absoluta: falta a imagem de compartilhamento -->
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/png" href="assets/Logo-PNG.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -252,6 +254,7 @@
             <h3 class="jr-h"><span>Traga um problema</span><span>da sua frota.</span></h3>
             <p class="jr-p">Tanque que não fecha, pneu que some, caminhão que volta para a oficina pelo mesmo defeito. A apresentação começa por ele.</p>
             <button class="btn btn--primary" type="button" data-open-contact><span>Agendar apresentação</span><span class="btn__arrow" data-icon="arrow"></span></button>
+            <nav class="jr-canais" aria-label="Outros canais" hidden data-canais></nav>
           </div>
         </div>
       </div>
@@ -288,6 +291,7 @@
       <div hidden><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" /></div>
       <div class="contact__foot">
         <p class="contact__status" role="status" aria-live="polite" data-contact-status></p>
+        <a class="btn btn--ghost" target="_blank" rel="noopener" hidden data-contact-wa>Enviar pelo WhatsApp</a>
         <button class="btn btn--primary" type="submit" data-contact-submit><span>Solicitar apresentação</span><span class="btn__arrow" data-icon="arrow"></span></button>
       </div>
     </form>
@@ -296,7 +300,6 @@
       <p data-done-text></p>
       <div class="contact__done-actions">
         <button class="btn btn--primary" type="button" data-close-contact>Voltar à página</button>
-        <a class="btn btn--ghost" target="_blank" rel="noopener" hidden data-done-link>Abrir o WhatsApp de novo</a>
       </div>
     </div>
   </dialog>

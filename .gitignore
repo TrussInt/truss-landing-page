@@ -6,3 +6,7 @@ export/
 .claude/
 # cópia do repositório clonada dentro do projeto
 Truss-lading-page/
+# chaves e contatos: só o modelo entra no repositório
+.env
+.env.*
+!.env.example

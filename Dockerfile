@@ -1,4 +1,4 @@
-# Imagem da landing: o Vite monta a página, o nginx entrega os arquivos e o Node só recebe /api/contato.
+# Imagem da landing: o Vite monta a página, o nginx entrega os arquivos e o Node só atende /api/contato e /api/canais.
 # O que entra aqui está no .dockerignore. O portão (ferramentas/gate.sh) monta e testa esta imagem.
 FROM node:24-alpine AS montagem
 WORKDIR /app

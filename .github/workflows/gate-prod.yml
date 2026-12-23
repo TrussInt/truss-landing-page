@@ -1,0 +1,22 @@
+# Os mesmos testes de ferramentas/, rodados no GitHub em toda proposta de entrada na main.
+name: gate-prod
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gate-prod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }        # a varredura de segredos lê o histórico todo
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Montagem, segurança e 100 visitas ao mesmo tempo
+        run: bash ferramentas/gate.sh
+      - name: Segredos no histórico e falhas conhecidas
+        run: bash ferramentas/varredura.sh
+      - name: Carga curta, 100 visitantes por 2 min
+        run: CPUS=0 DURACAO=2m bash ferramentas/carga.sh

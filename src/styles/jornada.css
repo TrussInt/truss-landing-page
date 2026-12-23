@@ -130,6 +130,10 @@
 .jr-z::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(closest-side, rgba(10, 11, 13, 0.76), rgba(10, 11, 13, 0.5)); }
 .jr-z .jr-p { max-width: 54ch; }
 .jr-z .btn { margin-top: 10px; font-family: var(--font); }
+.jr-canais { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
+.jr-canais[hidden] { display: none; }
+.jr-canais a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 4px; }
+.jr-canais a:hover { text-decoration-thickness: 2px; }
 #mmo, #convite { scroll-margin-top: calc(var(--nav-h) + 24px); }
 
 /* ---------- celular e tablet em pé ---------- */
@@ -244,3 +248,4 @@ html.cine-past:has(.jr.is-static) .topbar { background: #0b1220; }
 .jr.is-static .jr-card { opacity: 1; height: auto; padding-bottom: 60px; }
 .jr.is-static .jr-z { display: block; justify-items: start; padding: 0; }
 .jr.is-static .jr-z > * + * { margin-top: 20px; }
+.jr.is-static .jr-canais { justify-content: flex-start; }

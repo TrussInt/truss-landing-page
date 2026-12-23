@@ -17,17 +17,20 @@ por isso rode `npm install` uma vez antes.
 
 ## Contato
 
-O formulário envia para `/api/contato`, atendido pelo `servidor.mjs`, que manda um e-mail pelo MailerSend. As três variáveis
-ficam só no ambiente do servidor, nunca no repositório:
+Tudo fica no ambiente do servidor, nunca no repositório. Para rodar aqui, copie `.env.example` para `.env` e preencha; o
+`npm run dev` sobe a página e o servidor juntos. Mudou o `.env`, reinicie. Com o `.env` na pasta, não use o Live Server: ele
+entrega qualquer arquivo dela a quem estiver na mesma rede, e não atende o formulário.
 
 | Variável | Para quê |
 | --- | --- |
+| `SITE_EMAIL`, `SITE_WHATSAPP`, `SITE_INSTAGRAM` | canais mostrados no fim da página; o que ficar vazio não aparece |
 | `MAILERSEND_API_KEY` | chave de uma conta **só desta página**; com conta dividida, abuso aqui gasta a cota do produto |
-| `CONTATO_EMAIL` | quem recebe os pedidos |
+| `CONTATO_EMAIL` | quem recebe os pedidos do formulário; não aparece na página |
 | `CONTATO_REMETENTE` | remetente, num domínio com SPF, DKIM e DMARC publicados |
 
-Sem elas, a página avisa que o envio não está ativo; nunca simula um envio. Limites: 5 envios por hora por visitante e 30 por
-dia no total. O WhatsApp e o e-mail do rodapé, se houver, ficam em `src/config.js`.
+O formulário envia para `/api/contato`, atendido pelo `servidor.mjs`, que manda um e-mail pelo MailerSend. Sem as três últimas
+variáveis, a página avisa que o envio não está ativo; nunca simula um envio. Se o envio falhar e houver WhatsApp, ela oferece a
+mensagem pronta por lá. Limites: 5 envios por hora por visitante e 30 por dia no total.
 
 ## Publicar
 
@@ -45,7 +48,8 @@ bash ferramentas/carga.sh         # 100 visitantes por 5 min, com o contêiner p
 ```
 index.html                 estrutura semântica e textos das seções
 assets/Logo-PNG.png        logo oficial (original, sem alterações)
-src/config.js              contatos
+.env.example               modelo dos contatos e das chaves
+servidor.mjs               formulário e canais de contato
 src/content.js             dados (etapas, módulos, valores, dados demonstrativos)
 src/components/truck.js    ilustração vetorial do caminhão (hero, ecossistema, estrada)
 src/components/icons.js    ícones de traço

@@ -12,7 +12,7 @@ Tudo abaixo foi medido **numa máquina local com Docker**. Nada rodou ainda no a
 | Nenhum segredo no histórico, nenhuma falha alta ou crítica nas dependências nem, com correção disponível, na imagem | `bash ferramentas/varredura.sh` |
 | 100 visitantes por 5 min com o processador preso em 0,1 | `bash ferramentas/carga.sh` |
 
-O portão testa o commit, não a pasta de trabalho.
+O portão testa o commit, não a pasta de trabalho. Os três comandos rodam também no GitHub (`gate-prod`) a cada proposta de entrada na `main`.
 
 ## Recursos pedidos e por quê
 
@@ -40,7 +40,7 @@ A primeira visita baixa cerca de 360 KB, fora as fontes externas. Com muitos vis
   o visitante consegue inventar esse cabeçalho e só sobra o teto de 30 envios por dia.
 - **A rota usa o Middleware `limite-por-visitante`** de `deploy/landing.yaml`, com a origem lida do mesmo cabeçalho.
 - **A imagem entra por `sha-<commit>` e digest**, montada com `--build-arg REVISAO=<commit>`.
-- **O segredo `truss-landing-contato`** vem do cofre, com chave de uma conta de e-mail só desta página.
+- **O segredo `truss-landing-contato`** vem do cofre, com as variáveis do `.env.example` e a chave de uma conta de e-mail só desta página.
 - **SPF, DKIM e DMARC** no domínio que envia e **CAA** no domínio da página.
 - Repetir a carga e as conferências de segurança no endereço de teste antes de produção.
 

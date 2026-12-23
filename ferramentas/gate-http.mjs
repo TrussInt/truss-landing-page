@@ -40,7 +40,7 @@ assert.match(naoEhErro.h['cache-control'], /immutable/);
 assert.equal(pagina.h['cache-control'], 'no-cache');
 for (const r of [pagina, naoEhErro, await pede('/nada')]) {
   for (const c of ['content-security-policy', 'x-content-type-options', 'x-frame-options', 'referrer-policy', 'permissions-policy']) assert.ok(r.h[c], 'falta o cabeçalho ' + c);
-  assert.match(r.h['strict-transport-security'], /max-age=31536000; includeSubDomains/);
+  assert.match(r.h['strict-transport-security'], /^max-age=31536000$/);
   assert.match(r.h['content-security-policy'], /frame-ancestors 'none'/);
   assert.ok(!r.h.server && !r.h['x-powered-by'], 'a resposta diz o software');
 }
@@ -53,6 +53,7 @@ for (const c of ['/.env', '/.git/config', '/.dockerignore', '/servidor.mjs', '/n
 }
 assert.equal(await status('/assets/'), 403, 'a pasta /assets/ não pode ser listada');
 const json = { 'Content-Type': 'application/json' };
+assert.equal(await status('/api/canais'), 200);
 assert.equal(await status('/api/contato', { metodo: 'POST', corpo: '{}', cabecalhos: json }), 422);
 assert.equal(await status('/api/contato', { metodo: 'POST', corpo: 'x'.repeat(9000), cabecalhos: json }), 413);
 // 502 = passou no limite e o envio falhou no MailerSend de mentira; 429 = barrado

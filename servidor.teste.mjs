@@ -17,8 +17,9 @@ const sobe = async (PORTA, extra) => {
   await new Promise((ok) => p.stdout.once('data', ok));
   return p;
 };
-const com = await sobe(18765, { MAILERSEND_URL: `http://127.0.0.1:${falso.address().port}/v1/email`, MAILERSEND_API_KEY: 'chave-de-teste', CONTATO_EMAIL: 'destino@teste.invalid', CONTATO_REMETENTE: 'remetente@teste.invalid' });
-const sem = await sobe(18766, {});
+const com = await sobe(18765, { MAILERSEND_URL: `http://127.0.0.1:${falso.address().port}/v1/email`, MAILERSEND_API_KEY: 'chave-de-teste', CONTATO_EMAIL: 'destino@teste.invalid', CONTATO_REMETENTE: 'remetente@teste.invalid',
+  SITE_EMAIL: 'ola@teste.invalid', SITE_WHATSAPP: '+55 (11) 90000-0000', SITE_INSTAGRAM: 'https://www.instagram.com/perfil.teste/?hl=pt' });
+const sem = await sobe(18766, { SITE_EMAIL: 'torto', SITE_WHATSAPP: '11 90000-0000', SITE_INSTAGRAM: 'https://outro.example/x' });
 
 const cru = (corpo, tipo = 'application/json', ip = '', porta = 18765) => fetch(`http://127.0.0.1:${porta}/api/contato`, { method: 'POST', headers: { 'Content-Type': tipo, ...(ip && { 'X-Real-IP': ip }) }, body: corpo });
 const manda = (dados, ip, porta) => cru(JSON.stringify(dados), undefined, ip, porta);
@@ -52,6 +53,11 @@ try {
   for (let i = 0; i < 25; i++) assert.equal((await manda(bom, '198.51.100.' + i)).status, 200);
   assert.equal((await manda(bom, '198.51.100.99')).status, 429);
   assert.equal(recebidos.length, 30);
+
+  // a página só recebe os canais públicos: nem a chave, nem quem recebe o formulário
+  const canais = async (porta) => (await fetch(`http://127.0.0.1:${porta}/api/canais`)).json();
+  assert.deepEqual(await canais(18765), { email: 'ola@teste.invalid', whatsapp: '5511900000000', instagram: 'perfil.teste' });
+  assert.deepEqual(await canais(18766), { email: '', whatsapp: '', instagram: '' });  // valor torto não aparece
 
   assert.equal((await manda(bom, '', 18766)).status, 503);                           // sem canal, não finge envio
   assert.equal((await fetch('http://127.0.0.1:18765/api/contato')).status, 404);

@@ -1,5 +1,5 @@
-// Recebe o formulário de contato e manda por e-mail (MailerSend). Os arquivos da página são do nginx (ou do Vite, em dev).
-// uso: node servidor.mjs   (variáveis do ambiente: MAILERSEND_API_KEY, CONTATO_EMAIL, CONTATO_REMETENTE)
+// Recebe o formulário de contato e manda por e-mail (MailerSend), e diz à página quais canais mostrar.
+// Os arquivos da página são do nginx (ou do Vite, em dev). uso: node servidor.mjs   (variáveis do ambiente: .env.example)
 import { createServer } from 'node:http';
 
 const E = process.env;
@@ -7,6 +7,17 @@ const PORTA = +E.PORTA || 8765;
 const MAILERSEND = E.MAILERSEND_URL || 'https://api.mailersend.com/v1/email';   // só o teste troca este endereço
 const MAX = 8192;
 const configurado = !!(E.MAILERSEND_API_KEY && E.CONTATO_EMAIL && E.CONTATO_REMETENTE);
+// O que a página mostra (GET /api/canais). Valor torto não vai para a página: some e fica no registro
+function canal(nome, le) {
+  const v = (E[nome] || '').trim(), certo = v && le(v);
+  if (v && !certo) console.error(`${nome}: valor inválido, o canal não aparece na página`);
+  return certo || '';
+}
+const canais = {
+  email: canal('SITE_EMAIL', (v) => /^[^\s@<>?&]+@[^\s@<>?&]+\.[^\s@<>?&]{2,}$/.test(v) && v),
+  whatsapp: canal('SITE_WHATSAPP', (v) => { const n = v.replace(/\D/g, ''); return n.length > 11 && n.length < 16 && n; }),
+  instagram: canal('SITE_INSTAGRAM', (v) => v.match(/^(?:(?:https?:\/\/)?(?:www\.)?instagram\.com\/|@)?([\w.]{1,30})\/?(?:\?.*)?$/)?.[1]),
+};
 // no contêiner (node --expose-gc): com o Node quase parado o V8 adia a coleta por horas e a memória sobe sem ser vazamento
 if (globalThis.gc) setInterval(() => globalThis.gc(), 60e3).unref();
 
@@ -59,6 +70,7 @@ async function contato(req, res) {
 
 createServer((req, res) => {
   if (req.url === '/api/contato' && req.method === 'POST') return contato(req, res).catch(() => res.headersSent || responde(res, 500, { erro: 'interno' }));
+  if (req.url === '/api/canais' && req.method === 'GET') return responde(res, 200, canais);
   responde(res, 404, { erro: 'rota' });
 }).listen(PORTA, '127.0.0.1', () => {
   console.log(`formulário em http://127.0.0.1:${PORTA}/api/contato`);

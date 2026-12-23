@@ -1,5 +1,3 @@
-import { CONTACT } from '../config.js';
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function validate(form) {
@@ -33,6 +31,27 @@ function whatsappText(d) {
   ].filter(Boolean).join('\n');
 }
 
+/** Canais que o servidor tem no ambiente (.env.example). Sem resposta, a página fica só com o formulário. */
+const canais = fetch('/api/canais').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const zap = (numero, texto) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+
+async function showCanais() {
+  const { email, whatsapp, instagram } = await canais;
+  const lista = document.querySelector('[data-canais]');
+  [
+    whatsapp && ['WhatsApp', zap(whatsapp, 'Olá! Gostaria de agendar uma apresentação da Truss Intelligence.')],
+    email && [email, `mailto:${email}`],
+    instagram && ['Instagram', `https://www.instagram.com/${instagram}/`],
+  ].filter(Boolean).forEach(([texto, href]) => {
+    const a = document.createElement('a');
+    a.textContent = texto;
+    a.href = href;
+    if (href.startsWith('https')) { a.target = '_blank'; a.rel = 'noopener'; }
+    lista.append(a);
+    lista.hidden = false;
+  });
+}
+
 let openWith = () => {};
 
 /** Abre o contato já com contexto (ex.: resultado do diagnóstico ou do simulador). */
@@ -41,6 +60,7 @@ export function openContact(prefill) {
 }
 
 export function initContact() {
+  showCanais();
   const dialog = document.querySelector('[data-contact]');
   const form = dialog.querySelector('[data-contact-form]');
   const status = dialog.querySelector('[data-contact-status]');
@@ -48,22 +68,21 @@ export function initContact() {
   const submitText = submit.querySelector('span');
   const done = dialog.querySelector('[data-contact-done]');
   const doneTitle = done.querySelector('[data-done-title]');
-  const doneLink = done.querySelector('[data-done-link]');
+  const wa = dialog.querySelector('[data-contact-wa]');
   const setStatus = (msg, tone = '') => { status.textContent = msg; status.dataset.tone = tone; };
 
   const showForm = () => {
     done.hidden = true;
     form.hidden = false;
+    wa.hidden = true;
     submitText.textContent = 'Solicitar apresentação';
     dialog.setAttribute('aria-labelledby', 'contact-title');
   };
-  const showDone = (title, text, link = '') => {
+  const showDone = (title, text) => {
     form.reset();
     setStatus('');
     doneTitle.textContent = title;
     done.querySelector('[data-done-text]').textContent = text;
-    doneLink.hidden = !link;
-    if (link) doneLink.href = link;
     form.hidden = true;
     done.hidden = false;
     dialog.setAttribute('aria-labelledby', 'contact-done-title');
@@ -105,42 +124,30 @@ export function initContact() {
 
     const data = Object.fromEntries(new FormData(form));
 
-    if (CONTACT.FORM_ENDPOINT) {
-      submit.disabled = true;
-      dialog.classList.add('is-sending');
-      setStatus('Enviando…');
-      try {
-        const res = await fetch(CONTACT.FORM_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(data),
-          signal: AbortSignal.timeout(15000),
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        showDone('Recebemos sua solicitação.', 'Nossa equipe vai falar com você pelo contato informado.');
-      } catch (err) {
-        // 503: o servidor está sem canal configurado; 429: passou do limite de envios
-        setStatus({
-          503: 'O envio ainda não está ativo neste site. Nenhuma mensagem foi enviada.',
-          429: 'Recebemos muitos pedidos agora. Tente mais tarde: seus dados continuam aqui.',
-        }[err.message] || 'Não foi possível enviar agora. Seus dados continuam aqui.', 'error');
-        submitText.textContent = 'Tentar de novo';
-      } finally {
-        submit.disabled = false;
-        dialog.classList.remove('is-sending');
-      }
-      return;
+    submit.disabled = true;
+    dialog.classList.add('is-sending');
+    setStatus('Enviando…');
+    try {
+      const res = await fetch('/api/contato', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      showDone('Recebemos sua solicitação.', 'Nossa equipe vai falar com você pelo contato informado.');
+    } catch (err) {
+      // 503: o servidor está sem canal configurado; 429: passou do limite de envios
+      setStatus({
+        503: 'O envio ainda não está ativo neste site. Nenhuma mensagem foi enviada.',
+        429: 'Recebemos muitos pedidos agora. Tente mais tarde: seus dados continuam aqui.',
+      }[err.message] || 'Não foi possível enviar agora. Seus dados continuam aqui.', 'error');
+      submitText.textContent = 'Tentar de novo';
+      const { whatsapp } = await canais;
+      if (whatsapp) { wa.href = zap(whatsapp, whatsappText(data)); wa.hidden = false; }
+    } finally {
+      submit.disabled = false;
+      dialog.classList.remove('is-sending');
     }
-
-    if (CONTACT.WHATSAPP_NUMBER) {
-      const url = `https://wa.me/${CONTACT.WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText(data))}`;
-      window.open(url, '_blank', 'noopener');
-      showDone('Abrimos o WhatsApp.', 'Falta você enviar a mensagem por lá: ela já está pronta.', url);
-      return;
-    }
-
-    // Nenhum canal configurado: não fingimos o envio.
-    console.warn('[Truss] Configure CONTACT.FORM_ENDPOINT ou CONTACT.WHATSAPP_NUMBER em src/config.js.');
-    setStatus('Dados validados, mas o envio ainda não está configurado neste site. Nenhuma mensagem foi enviada.', 'warn');
   });
 }
