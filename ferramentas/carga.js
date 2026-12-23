@@ -3,10 +3,10 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Trend } from 'k6/metrics';
 
-const BASE = __ENV.BASE, N = +(__ENV.VISITANTES || 100), D = __ENV.DURACAO || '5m';
+const BASE = __ENV.BASE, N = +(__ENV.VISITANTES || 100), D = __ENV.DURACAO || '15m';
 const etapas = __ENV.TIPO === 'pico'          // salto de 10 s para 5 vezes a carga, e volta
   ? [['30s', N / 10], ['10s', N * 5], ['2m', N * 5], ['10s', N / 10], ['1m', N / 10]]
-  : [['1m', N], [D, N], ['30s', 0]];
+  : [['2m', N], [D, N], ['1m', 0]];
 export const options = {
   scenarios: { visitas: { executor: 'ramping-vus', startVUs: 0, stages: etapas.map(([duration, target]) => ({ duration, target })) } },
   noVUConnectionReuse: true,                  // cada visita abre conexões novas, como um visitante novo

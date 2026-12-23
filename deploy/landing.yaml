@@ -44,21 +44,19 @@ spec:
             capabilities: { drop: [ALL] }
           resources:
             # medidos com 100 visitantes ao mesmo tempo: docs/release.md
-            requests: { cpu: 100m, memory: 48Mi }
+            requests: { cpu: 10m, memory: 48Mi }
             limits: { memory: 128Mi }
           startupProbe:                                   # o /health é do nginx e responde antes de o Node ouvir
             exec: { command: [nc, -z, 127.0.0.1, "8765"] }
-            # cada consulta gasta processador do próprio contêiner: a 10m, uma por segundo não deixa o Node subir
-            periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 18
+            periodSeconds: 2
+            failureThreshold: 60
           readinessProbe:
             httpGet: { path: /health, port: http }
             periodSeconds: 10
           livenessProbe:                                  # o nginx segue de pé se o Node cair
             exec: { command: [nc, -z, 127.0.0.1, "8765"] }
+            initialDelaySeconds: 10
             periodSeconds: 20
-            timeoutSeconds: 5
           lifecycle:
             preStop:                                      # espera o gateway parar de mandar pedido para este pod
               exec: { command: [sleep, "10"] }
