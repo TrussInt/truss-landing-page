@@ -33,7 +33,10 @@ for (let i = 0; ; i++) {
 const pagina = await pede('/');
 assert.equal(pagina.h['content-encoding'], 'gzip', 'a página saiu sem compressão');
 const html = (await pede('/', { cabecalhos: { 'Accept-Encoding': 'identity' } })).texto;
-const arquivos = [...new Set(html.match(/\/assets\/[\w.-]+/g))];
+const citados = (texto) => texto.match(/\/assets\/[\w.-]+/g) || [];
+const arquivos = [...new Set(citados(html))];
+// o logo da cena só aparece dentro do script
+for (const a of arquivos.filter((c) => c.endsWith('.js'))) for (const c of citados((await pede(a, { cabecalhos: { 'Accept-Encoding': 'identity' } })).texto)) if (!arquivos.includes(c)) arquivos.push(c);
 assert.ok(arquivos.some((a) => a.endsWith('.js')) && arquivos.some((a) => a.endsWith('.css')), 'não achei os arquivos da página');
 const naoEhErro = await pede(arquivos[0]);
 assert.match(naoEhErro.h['cache-control'], /immutable/);

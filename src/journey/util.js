@@ -79,7 +79,7 @@ export function canvasTexture(w, h, draw, { srgb = true, repeat } = {}) {
   return t;
 }
 
-const LOGO = new URL('../../assets/Logo-PNG.png', import.meta.url).href;
+const LOGO = new URL('../../assets/logo.webp', import.meta.url).href;
 let logoImg;
 /** Desenha só o emblema (as duas asas) da logo oficial, na cor pedida, dentro da caixa informada. */
 export function drawEmblem(g, x, y, w, color, texture) {

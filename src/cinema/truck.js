@@ -136,7 +136,7 @@ function makeMaterials() {
     drl: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdcecff, emissiveIntensity: 7 }),
     amber: new THREE.MeshStandardMaterial({ color: 0xffa23a, emissive: 0xff9a2e, emissiveIntensity: 5 }),
     red: new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2414, emissiveIntensity: 4 }),
-    decal: new THREE.MeshStandardMaterial({ map: logoDecal(new URL('../../assets/Logo-PNG.png', import.meta.url).href), transparent: true, roughness: 0.55, metalness: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+    decal: new THREE.MeshStandardMaterial({ map: logoDecal(new URL('../../assets/logo.webp', import.meta.url).href), transparent: true, roughness: 0.55, metalness: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
   };
 }
 

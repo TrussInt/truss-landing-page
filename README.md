@@ -48,6 +48,7 @@ bash ferramentas/carga.sh         # 100 visitantes por 5 min, com o contêiner p
 ```
 index.html                 estrutura semântica e textos das seções
 assets/Logo-PNG.png        logo oficial (original, sem alterações)
+assets/logo.webp           o mesmo logo, pixel a pixel, menor: é o que a página baixa
 .env.example               modelo dos contatos e das chaves
 servidor.mjs               formulário e canais de contato
 src/content.js             dados (etapas, módulos, valores, dados demonstrativos)

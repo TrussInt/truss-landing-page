@@ -27,7 +27,9 @@ jobs:
       matrix:
         include:
           - { teste: carga, cpus: "0.01" }     # 100 visitantes por 15 min, preso no pedido do manifesto
-          - { teste: pico, cpus: "0.05" }      # salto de 10 para 500 visitantes
+          - { teste: pico, cpus: "0.05", rodada: 1 }      # salto de 10 para 500 visitantes; três vezes, porque uma só varia muito
+          - { teste: pico, cpus: "0.05", rodada: 2 }
+          - { teste: pico, cpus: "0.05", rodada: 3 }
     steps:
       - uses: actions/checkout@v4
       - run: docker build -q -t truss-landing:gate .
