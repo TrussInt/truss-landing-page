@@ -46,7 +46,7 @@ section { position: relative; }
   font-size: clamp(3.1rem, 7.4vw, 8.4rem);
   line-height: 0.95; letter-spacing: -0.055em; font-weight: 700;
 }
-.line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.line { display: block; overflow: hidden; padding: 0.2em 0 0.06em; margin: -0.2em 0 -0.06em; }   /* a folga de cima é do til e dos acentos */
 .line__in { display: block; }
 .line__in--muted {
   background: linear-gradient(100deg, #f3f5f5 0%, #9aa6ac 55%, #5d686e 100%);

@@ -4,6 +4,7 @@
 // mesmo pai, mesmo movimento) e os componentes internos existem apenas nessa camada.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import LOGO from '../../assets/logo.webp?inline';
 import { tireTexture, brushedTexture, paintCurtainDirt, addRoadWear } from './textures.js';
 import {
   XRAY_LAYER, ghostMaterial, techMaterial, edgeMaterial, fuelMaterial, busMaterial, glowLineMaterial, glowMeshMaterial,
@@ -136,7 +137,7 @@ function makeMaterials() {
     drl: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdcecff, emissiveIntensity: 7 }),
     amber: new THREE.MeshStandardMaterial({ color: 0xffa23a, emissive: 0xff9a2e, emissiveIntensity: 5 }),
     red: new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2414, emissiveIntensity: 4 }),
-    decal: new THREE.MeshStandardMaterial({ map: logoDecal(new URL('../../assets/Logo-PNG.png', import.meta.url).href), transparent: true, roughness: 0.55, metalness: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+    decal: new THREE.MeshStandardMaterial({ map: logoDecal(LOGO), transparent: true, roughness: 0.55, metalness: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
   };
 }
 
@@ -477,7 +478,7 @@ export function buildTruck() {
   internal(T, box(2.2, 0.1, 0.75), 'interior', { p: [0, 1.85, 1.08], label: 'CAMA DA CABINE' });
 
   // telemática
-  internal(T, box(0.3, 0.07, 0.2), 'tele', { p: [0, 2.52, 2.7], label: 'UNIDADE DE TELEMETRIA TRUSS · CAN / GNSS / 4G' });
+  internal(T, box(0.3, 0.07, 0.2), 'tele', { p: [0, 2.52, 2.7], label: 'TELEMETRIA TRUSS INTELLIGENCE · CAN / GNSS / 4G' });
   internal(T, new THREE.CylinderGeometry(0.02, 0.025, 0.28, 8), 'tele', { p: [0, 4.22, 1.0], label: 'ANTENA GNSS / LTE' });
   anchor('ecu', T, 0, 2.52, 2.7);
   anchor('antenna', T, 0, 4.3, 1.0);

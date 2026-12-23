@@ -75,8 +75,6 @@ export function initExperience() {
   if (!section) return;
   const canvas = $('[data-cine-canvas]');
   const overlayCanvas = $('[data-cine-overlay]');
-  const gate = $('[data-gate]');
-  const pctEl = $('[data-gate-pct]');
   const audioBtn = $('[data-audio-toggle]');
   const chapters = $$('[data-chap]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -87,7 +85,6 @@ export function initExperience() {
   const setAudioUI = (on) => {
     audioBtn.setAttribute('aria-pressed', String(on));
     audioBtn.classList.toggle('is-on', on);
-    audioBtn.querySelector('[data-audio-state]').textContent = on ? 'Áudio ligado' : 'Áudio desligado';
   };
   audioBtn.addEventListener('click', async () => {
     soundOn = !soundOn;
@@ -99,8 +96,7 @@ export function initExperience() {
 
   /* ---------- sem WebGL2: pôster estático + conteúdo completo ---------- */
   if (!webglOK()) {
-    root.classList.add('no-webgl');
-    finishGate(false);
+    root.classList.add('no-webgl', 'cine-entered');
     initScrollOnly();
     return;
   }
@@ -164,13 +160,8 @@ export function initExperience() {
 
   /* ---------- tamanho ---------- */
   let W = 1, H = 1;
-  const cueEl = $('[data-cine-cue]');
-  const cueTitle = $('.cine-hero__title');
-  const cueHome = { x: 0, y: 0, at: -1 };
-  const cuePos = { x: -999, y: -999 };
 
   function resize() {
-    cueHome.at = -1;
     const r = canvas.parentElement.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width));
     H = Math.max(1, Math.round(r.height));
@@ -354,6 +345,8 @@ export function initExperience() {
     const heroOn = shot.segment === 0 && shot.ease < 0.35;
     const margin = 40;
     const insideTruck = pointer.x > screenBox.x0 - margin && pointer.x < screenBox.x1 + margin && pointer.y > screenBox.y0 - margin && pointer.y < screenBox.y1 + margin;
+    // a dica some depois do primeiro uso da lente
+    if (heroOn && insideTruck && (coarse ? pointer.touching : pointer.active)) root.classList.add('cine-lens-used');
     if (introSweep >= 0) {
       // varredura demonstrativa: da traseira da carreta até a cabine
       const k = (t - introSweep) / 4.8;
@@ -422,27 +415,6 @@ export function initExperience() {
 
     post.final.uTime.value = t;
 
-    /* "Role para começar" acompanha a lente (um pouco abaixo dela) e volta para cima do título */
-    if (cueEl) {
-      if (t - cueHome.at > 0.5) {
-        const sr = stage.getBoundingClientRect();
-        const tr = cueTitle.getBoundingClientRect();
-        cueHome.x = sr.width / 2;
-        cueHome.y = tr.top - sr.top - Math.max(26, sr.height * 0.035);
-        cueHome.at = t;
-      }
-      const follow = clamp(lens.amt * 1.4 - 0.2, 0, 1);
-      const gap = 22;
-      const fx = clamp(lens.x, 90, W - 90);
-      const fy = clamp(lens.y + lens.r + gap, 40, H - 30);
-      const tx = cueHome.x + (fx - cueHome.x) * follow;
-      const ty = cueHome.y + (fy - cueHome.y) * follow;
-      const kq = reduced || cuePos.x < -900 ? 1 : 1 - Math.exp(-dt * 9);
-      cuePos.x += (tx - cuePos.x) * kq;
-      cuePos.y += (ty - cuePos.y) * kq;
-      cueEl.style.setProperty('--cx', cuePos.x.toFixed(1));
-      cueEl.style.setProperty('--cy', cuePos.y.toFixed(1));
-    }
     post.final.uFade.value = THREE.MathUtils.smoothstep(shot.fade, 0.5, 1);
 
 
@@ -459,8 +431,6 @@ export function initExperience() {
     if (t - lastUiUpdate > 0.1) {
       lastUiUpdate = t;
       updateLive();
-      const lv = audio.levels(5);
-      audioBars.forEach((b, i) => b.style.setProperty('--l', lv ? (0.25 + lv[i] * 1.5).toFixed(2) : '0.25'));
       root.style.setProperty('--cine-p', progress.toFixed(4));
       if (hud.bar) hud.bar.style.transform = `scaleX(${progress.toFixed(4)})`;
     }
@@ -475,63 +445,38 @@ export function initExperience() {
     });
     if (reduced && (lens.r > 0.5 && Math.abs(lens.r - tr) > 0.5)) needsRender = true;
   }
-  const audioBars = $$('.audio-btn__bars i');
 
-  /* ---------- carregamento e portão de entrada ---------- */
-  let pct = 0;
-  const setPct = (v) => { pct = Math.max(pct, v); if (pctEl) pctEl.textContent = String(Math.round(pct)); };
+  /* ---------- carregamento ---------- */
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function boot() {
-    setPct(8);
     resize();
     readScroll();
     await wait(30);
-    setPct(24);
     // compila os shaders das duas camadas antes de exibir (evita travadas na primeira interação)
     camera.layers.set(0);
     if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
-    setPct(55);
     camera.layers.set(XRAY_LAYER);
     if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera);
     camera.layers.set(0);
-    setPct(78);
     // primeiros quadros (aquece o pipeline de pós-processamento)
     running = true;
     clock.start();
     requestAnimationFrame(frame);
     await document.fonts?.ready;
-    for (let i = 0; i < 6; i++) { await new Promise((r) => requestAnimationFrame(r)); setPct(78 + i * 3.6); }
-    setPct(100);
+    for (let i = 0; i < 6; i++) { await new Promise((r) => requestAnimationFrame(r)); }
     root.classList.add('cine-loaded');
-    gate?.classList.add('is-ready');
-    if (!root.classList.contains('cine-gate')) { enter(false); return; } // chegou por link interno
-    const enterBtn = $('[data-gate-sound]');
-    enterBtn?.focus({ preventScroll: true });
+    enter();
   }
   const hintText = $('[data-hint-text]');
   if (hintText && coarse) hintText.textContent = 'Toque e arraste sobre o caminhão';
 
-  function enter(withSound) {
-    if (entered) return;
+  // o título aparece na hora; a varredura da lente espera a cena ficar pronta
+  root.classList.add('cine-entered');
+  function enter() {
     entered = true;
-    finishGate(withSound);
-    if (withSound) {
-      soundOn = true;
-      audio.setEnabled(true).then((ok) => { soundOn = ok; setAudioUI(ok); });
-    }
     if (!reduced) introSweep = clock.elapsedTime + 2.2;
     needsRender = true;
-  }
-  $('[data-gate-sound]')?.addEventListener('click', () => enter(true));
-  $('[data-gate-silent]')?.addEventListener('click', () => enter(false));
-  gate?.addEventListener('keydown', (e) => { if (e.key === 'Escape') enter(false); });
-
-  function finishGate() {
-    gate?.classList.add('is-done');
-    root.classList.add('cine-entered');
-    document.body.classList.remove('no-scroll');
-    setTimeout(() => gate?.remove(), 1400);
   }
 
   function initScrollOnly() {
@@ -540,7 +485,11 @@ export function initExperience() {
       const total = section.offsetHeight - window.innerHeight;
       const p = clamp(-r.top / Math.max(1, total), 0, 1);
       const i = Math.min(chapters.length, Math.round(p * (SHOTS.length - 1) - 0.0));
-      chapters.forEach((c) => c.classList.toggle('is-active', Number(c.dataset.chap) === i));
+      chapters.forEach((c) => {
+        const on = Number(c.dataset.chap) === i;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-hidden', String(!on));
+      });
       root.classList.toggle('cine-hero-on', i === 0);
       root.classList.toggle('cine-past', r.bottom < window.innerHeight * 0.55);
     }, { passive: true });
@@ -550,7 +499,7 @@ export function initExperience() {
   boot().catch((err) => {
     console.warn('[Truss] Falha ao iniciar a cena 3D:', err);
     root.classList.add('no-webgl');
-    finishGate(false);
+    initScrollOnly();
   });
 
   // exposto para depuração no console

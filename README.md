@@ -13,26 +13,44 @@ npm run preview    # serve o /dist localmente
 
 **Live Server (VS Code) também funciona**: abra a pasta do projeto como raiz do workspace e use "Go Live" no `index.html`.
 Os estilos e o logo são referenciados direto no HTML, e o GSAP é resolvido pelo import map a partir de `node_modules/` —
-por isso rode `npm install` uma vez antes. Para publicar, use o conteúdo de `/dist` (gerado por `npm run build`), que já traz o GSAP empacotado.
+por isso rode `npm install` uma vez antes.
 
-## Configuração pendente
+## Contato
 
-Edite `src/config.js` antes de publicar:
+Tudo fica no ambiente do servidor, nunca no repositório. Para rodar aqui, copie `.env.example` para `.env` e preencha; o
+`npm run dev` sobe a página e o servidor juntos. Mudou o `.env`, reinicie. Com o `.env` na pasta, não use o Live Server: ele
+entrega qualquer arquivo dela a quem estiver na mesma rede, e não atende o formulário.
 
-| Campo | Para quê |
+| Variável | Para quê |
 | --- | --- |
-| `FORM_ENDPOINT` | URL que recebe o formulário via POST/JSON (Formspree, API própria etc.) |
-| `WHATSAPP_NUMBER` | WhatsApp oficial, só dígitos com DDI+DDD (ex.: `5511999999999`) |
-| `EMAIL` | E-mail comercial exibido no rodapé (opcional) |
+| `SITE_EMAIL`, `SITE_TELEFONE`, `SITE_WHATSAPP`, `SITE_INSTAGRAM`, `SITE_LINKEDIN`, `SITE_FACEBOOK` | canais mostrados no fim da página; o que ficar vazio não aparece |
+| `MAILERSEND_API_KEY` | chave de uma conta **só desta página**; com conta dividida, abuso aqui gasta a cota do produto |
+| `CONTATO_EMAIL` | quem recebe os pedidos do formulário; não aparece na página |
+| `CONTATO_REMETENTE` | remetente, num domínio com SPF, DKIM e DMARC publicados |
 
-Sem nenhum canal configurado, o formulário valida os dados e avisa que o envio não está ativo — nunca simula um envio.
+O formulário envia para `/api/contato`, atendido pelo `servidor.mjs`, que manda um e-mail pelo MailerSend. Sem as três últimas
+variáveis, a página avisa que o envio não está ativo; nunca simula um envio. Se o envio falhar e houver WhatsApp, ela oferece a
+mensagem pronta por lá. Limites: 5 envios por hora por visitante e 30 por dia no total.
+
+## Publicar
+
+A página vai ao ar pela imagem do `Dockerfile` (nginx sem root e o `servidor.mjs`). `deploy/landing.yaml` diz o que ela pede ao cluster.
+Os testes, os números medidos e o que falta para publicar estão em `docs/release.md`.
+
+```bash
+bash ferramentas/gate.sh          # monta e testa o último commit: servidor, segurança e 100 visitas ao mesmo tempo
+bash ferramentas/varredura.sh     # segredo no histórico e falha conhecida na imagem
+bash ferramentas/carga.sh         # 100 visitantes por 5 min, com o contêiner preso ao que o manifesto pede
+```
 
 ## Estrutura
 
 ```
 index.html                 estrutura semântica e textos das seções
 assets/Logo-PNG.png        logo oficial (original, sem alterações)
-src/config.js              contatos
+assets/logo.webp           o mesmo logo, pixel a pixel, menor: é o que a página baixa
+.env.example               modelo dos contatos e das chaves
+servidor.mjs               formulário e canais de contato
 src/content.js             dados (etapas, módulos, valores, dados demonstrativos)
 src/components/truck.js    ilustração vetorial do caminhão (hero, ecossistema, estrada)
 src/components/icons.js    ícones de traço
@@ -55,6 +73,8 @@ src/styles/                tokens/base e estilos por seção
 As regras do diagnóstico e as conexões entre módulos ficam em `src/content.js` (`recommend`, `MODULES.links`).
 
 ## Abertura animada (`/intro/`)
+
+Ferramenta interna: abre com `npm run dev` e não vai para o site publicado.
 
 Abertura de 8 s em 1920×1080 para vídeos institucionais e apresentações (`intro/index.html`, `intro/intro.js`).
 Conceito "Linha de carga": a luz percorre a geometria real da logo como um caminho de carga (vigas → curvas → pilares → "U")
