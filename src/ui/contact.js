@@ -118,8 +118,12 @@ export function initContact() {
         });
         if (!res.ok) throw new Error(String(res.status));
         showDone('Recebemos sua solicitação.', 'Nossa equipe vai falar com você pelo contato informado.');
-      } catch {
-        setStatus('Não foi possível enviar agora. Seus dados continuam aqui.', 'error');
+      } catch (err) {
+        // 503: o servidor está sem canal configurado; 429: passou do limite de envios
+        setStatus({
+          503: 'O envio ainda não está ativo neste site. Nenhuma mensagem foi enviada.',
+          429: 'Recebemos muitos pedidos agora. Tente mais tarde: seus dados continuam aqui.',
+        }[err.message] || 'Não foi possível enviar agora. Seus dados continuam aqui.', 'error');
         submitText.textContent = 'Tentar de novo';
       } finally {
         submit.disabled = false;

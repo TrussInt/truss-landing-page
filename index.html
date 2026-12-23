@@ -269,10 +269,10 @@
       </div>
       <p class="contact__rule">Deixe e-mail ou telefone, o que for melhor para o retorno.</p>
       <div class="contact__grid">
-        <label class="field"><span>Nome</span><input name="nome" autocomplete="name" required aria-describedby="err-nome" /><em class="field__err" id="err-nome" aria-live="polite"></em></label>
-        <label class="field"><span>Empresa</span><input name="empresa" autocomplete="organization" required aria-describedby="err-empresa" /><em class="field__err" id="err-empresa" aria-live="polite"></em></label>
-        <label class="field"><span>E-mail corporativo</span><input name="email" type="email" autocomplete="email" aria-describedby="err-email" /><em class="field__err" id="err-email" aria-live="polite"></em></label>
-        <label class="field"><span>Telefone</span><input name="telefone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="err-telefone" /><em class="field__err" id="err-telefone" aria-live="polite"></em></label>
+        <label class="field"><span>Nome</span><input name="nome" maxlength="120" autocomplete="name" required aria-describedby="err-nome" /><em class="field__err" id="err-nome" aria-live="polite"></em></label>
+        <label class="field"><span>Empresa</span><input name="empresa" maxlength="120" autocomplete="organization" required aria-describedby="err-empresa" /><em class="field__err" id="err-empresa" aria-live="polite"></em></label>
+        <label class="field"><span>E-mail corporativo</span><input name="email" maxlength="254" type="email" autocomplete="email" aria-describedby="err-email" /><em class="field__err" id="err-email" aria-live="polite"></em></label>
+        <label class="field"><span>Telefone</span><input name="telefone" maxlength="40" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="err-telefone" /><em class="field__err" id="err-telefone" aria-live="polite"></em></label>
         <label class="field"><span>Tamanho da frota <i>opcional</i></span>
           <select name="frota">
             <option value="">Selecione</option>
@@ -282,8 +282,10 @@
             <option>Mais de 500 veículos</option>
           </select>
         </label>
-        <label class="field field--wide"><span>Conte o problema <i>opcional</i></span><textarea name="desafio" rows="3"></textarea></label>
+        <label class="field field--wide"><span>Conte o problema <i>opcional</i></span><textarea name="desafio" rows="3" maxlength="2000"></textarea></label>
       </div>
+      <!-- campo-isca: gente não vê, robô preenche e o servidor descarta -->
+      <div hidden><input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" /></div>
       <div class="contact__foot">
         <p class="contact__status" role="status" aria-live="polite" data-contact-status></p>
         <button class="btn btn--primary" type="submit" data-contact-submit><span>Solicitar apresentação</span><span class="btn__arrow" data-icon="arrow"></span></button>

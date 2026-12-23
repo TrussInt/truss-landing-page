@@ -1,0 +1,139 @@
+# O que a landing pede ao cluster (K3s atrás do Traefik). Um contêiner: nginx na 8080 e o Node do formulário em 127.0.0.1.
+# Endereço público, rota do gateway, segredo cifrado e a imagem (etiqueta sha-<commit> E digest, nunca "latest") entram
+# na configuração do ambiente, fora deste repositório.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: truss-landing
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: truss-landing
+  namespace: truss-landing
+  labels: { app.kubernetes.io/name: truss-landing }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: truss-landing }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: truss-landing }
+    spec:
+      automountServiceAccountToken: false                 # a página não fala com a API do cluster
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1002
+        runAsGroup: 1002
+        fsGroup: 1002
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: landing
+          image: truss-landing
+          ports:
+            - { name: http, containerPort: 8080 }
+          envFrom:
+            # MAILERSEND_API_KEY, CONTATO_EMAIL e CONTATO_REMETENTE. optional: sem o segredo a página sobe e o
+            # formulário responde 503
+            - secretRef: { name: truss-landing-contato, optional: true }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true                  # só o /tmp abaixo aceita escrita
+            capabilities: { drop: [ALL] }
+          resources:
+            # medidos com 100 visitantes ao mesmo tempo: docs/release.md
+            requests: { cpu: 100m, memory: 48Mi }
+            limits: { memory: 128Mi }
+          startupProbe:                                   # o /health é do nginx e responde antes de o Node ouvir
+            exec: { command: [nc, -z, 127.0.0.1, "8765"] }
+            # cada consulta gasta processador do próprio contêiner: a 10m, uma por segundo não deixa o Node subir
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 18
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+          livenessProbe:                                  # o nginx segue de pé se o Node cair
+            exec: { command: [nc, -z, 127.0.0.1, "8765"] }
+            periodSeconds: 20
+            timeoutSeconds: 5
+          lifecycle:
+            preStop:                                      # espera o gateway parar de mandar pedido para este pod
+              exec: { command: [sleep, "10"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 16Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: truss-landing
+  namespace: truss-landing
+spec:
+  selector: { app.kubernetes.io/name: truss-landing }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+# Nada entra e nada sai de pod nenhum deste espaço de nomes, fora o DNS do cluster.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nega-o-resto
+  namespace: truss-landing
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+# Os fluxos declarados: entra só o gateway, na porta da página; sai só HTTPS para a internet (o MailerSend).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: fluxos
+  namespace: truss-landing
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: truss-landing }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: traefik }
+      ports:
+        - { protocol: TCP, port: 8080 }
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10]
+      ports:
+        - { protocol: TCP, port: 443 }
+---
+# Limite de volume por visitante, no gateway: a rota do ambiente tem de usar este Middleware. Acima da rajada, 429.
+# A origem é o endereço da conexão. Com outro proxy na frente do Traefik, use sourceCriterion.requestHeaderName com o
+# cabeçalho que esse proxy grava; senão todos os visitantes dividem o mesmo limite.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: limite-por-visitante
+  namespace: truss-landing
+spec:
+  rateLimit:
+    average: 20
+    period: 1s
+    burst: 100

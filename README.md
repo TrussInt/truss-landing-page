@@ -13,19 +13,32 @@ npm run preview    # serve o /dist localmente
 
 **Live Server (VS Code) também funciona**: abra a pasta do projeto como raiz do workspace e use "Go Live" no `index.html`.
 Os estilos e o logo são referenciados direto no HTML, e o GSAP é resolvido pelo import map a partir de `node_modules/` —
-por isso rode `npm install` uma vez antes. Para publicar, use o conteúdo de `/dist` (gerado por `npm run build`), que já traz o GSAP empacotado.
+por isso rode `npm install` uma vez antes.
 
-## Configuração pendente
+## Contato
 
-Edite `src/config.js` antes de publicar:
+O formulário envia para `/api/contato`, atendido pelo `servidor.mjs`, que manda um e-mail pelo MailerSend. As três variáveis
+ficam só no ambiente do servidor, nunca no repositório:
 
-| Campo | Para quê |
+| Variável | Para quê |
 | --- | --- |
-| `FORM_ENDPOINT` | URL que recebe o formulário via POST/JSON (Formspree, API própria etc.) |
-| `WHATSAPP_NUMBER` | WhatsApp oficial, só dígitos com DDI+DDD (ex.: `5511999999999`) |
-| `EMAIL` | E-mail comercial exibido no rodapé (opcional) |
+| `MAILERSEND_API_KEY` | chave de uma conta **só desta página**; com conta dividida, abuso aqui gasta a cota do produto |
+| `CONTATO_EMAIL` | quem recebe os pedidos |
+| `CONTATO_REMETENTE` | remetente, num domínio com SPF, DKIM e DMARC publicados |
 
-Sem nenhum canal configurado, o formulário valida os dados e avisa que o envio não está ativo — nunca simula um envio.
+Sem elas, a página avisa que o envio não está ativo; nunca simula um envio. Limites: 5 envios por hora por visitante e 30 por
+dia no total. O WhatsApp e o e-mail do rodapé, se houver, ficam em `src/config.js`.
+
+## Publicar
+
+A página vai ao ar pela imagem do `Dockerfile` (nginx sem root e o `servidor.mjs`). `deploy/landing.yaml` diz o que ela pede ao cluster.
+Os testes, os números medidos e o que falta para publicar estão em `docs/release.md`.
+
+```bash
+bash ferramentas/gate.sh          # monta e testa o último commit: servidor, segurança e 100 visitas ao mesmo tempo
+bash ferramentas/varredura.sh     # segredo no histórico e falha conhecida na imagem
+bash ferramentas/carga.sh         # 100 visitantes por 5 min, com o contêiner preso ao que o manifesto pede
+```
 
 ## Estrutura
 
@@ -55,6 +68,8 @@ src/styles/                tokens/base e estilos por seção
 As regras do diagnóstico e as conexões entre módulos ficam em `src/content.js` (`recommend`, `MODULES.links`).
 
 ## Abertura animada (`/intro/`)
+
+Ferramenta interna: abre com `npm run dev` e não vai para o site publicado.
 
 Abertura de 8 s em 1920×1080 para vídeos institucionais e apresentações (`intro/index.html`, `intro/intro.js`).
 Conceito "Linha de carga": a luz percorre a geometria real da logo como um caminho de carga (vigas → curvas → pilares → "U")

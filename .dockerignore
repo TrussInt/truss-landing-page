@@ -1,0 +1,14 @@
+# Só entra o que monta a página e o servidor do formulário. O .env nunca entra.
+*
+!package.json
+!package-lock.json
+!vite.config.js
+!index.html
+!src
+!assets
+assets/video
+!servidor.mjs
+!nginx.conf
+!deploy
+deploy/*
+!deploy/erro.html

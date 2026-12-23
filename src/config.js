@@ -1,10 +1,9 @@
 /**
- * CONFIGURAÇÃO DE CONTATO — preencher antes de publicar.
+ * CONFIGURAÇÃO DE CONTATO
  *
- * Nenhum contato oficial foi encontrado no projeto, por isso os valores
- * abaixo estão vazios de propósito. Enquanto estiverem vazios, o formulário
- * valida os dados mas informa ao visitante que o envio ainda não está ativo —
- * nunca simula um envio que não aconteceu.
+ * O formulário vai para o servidor da própria página (servidor.mjs), que tem a
+ * chave e o e-mail de destino no ambiente. Sem eles, o servidor responde 503 e
+ * a página avisa que o envio não está ativo — nunca simula um envio.
  *
  * Prioridade de envio: FORM_ENDPOINT → WHATSAPP_NUMBER → aviso de configuração.
  */
@@ -12,12 +11,8 @@ export const CONTACT = {
   /** WhatsApp oficial, apenas dígitos com DDI e DDD. Ex.: '5511999999999' */
   WHATSAPP_NUMBER: '',
 
-  /**
-   * Endpoint que recebe o formulário via POST (JSON).
-   * Compatível com Formspree, Getform, uma API própria etc.
-   * Ex.: 'https://formspree.io/f/xxxxxxx'
-   */
-  FORM_ENDPOINT: '',
+  /** Quem recebe o formulário via POST (JSON). Outro endereço exige liberar o connect-src no nginx.conf. */
+  FORM_ENDPOINT: '/api/contato',
 
   /** E-mail comercial exibido no rodapé. Deixe vazio para ocultar. */
   EMAIL: '',
